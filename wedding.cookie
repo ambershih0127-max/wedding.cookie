@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>專屬喜餅兌換卡</title>
+  <style>
+    :root {
+      --pink-bg: #fdf5f7;
+      --pink-soft: #f9e4ea;
+      --pink-border: #eab8c6;
+      --rose-main: #c86d84;
+      --rose-dark: #8e485a;
+      --text-brown: #5c4349;
+      --stamp-red: #d1435b;
+    }
+    * { box-sizing: border-box; font-family: "Noto Serif TC", "Microsoft JhengHei", sans-serif; }
+    body {
+      margin: 0; padding: 24px 16px;
+      background: linear-gradient(135deg, #fff9fa 0%, #fae6ec 100%);
+      color: var(--text-brown);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* ================= 1. 賓客端：粉白喜餅卡 ================= */
+    .gift-card {
+      width: 100%; max-width: 380px;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow: 0 15px 35px rgba(200, 109, 132, 0.16);
+      position: relative;
+    }
+    .card-inner-border {
+      border: 1.5px solid var(--pink-border);
+      border-radius: 20px;
+      padding: 32px 22px;
+      text-align: center;
+      background: radial-gradient(circle at top, #fffdfd 0%, #fff6f8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-en-title {
+      font-size: 11px; letter-spacing: 3px; color: var(--rose-main);
+      margin-bottom: 6px; font-weight: bold;
+    }
+    .card-title {
+      font-size: 24px; color: var(--rose-dark); margin: 0 0 18px;
+      letter-spacing: 4px; font-weight: bold;
+    }
+    .divider {
+      width: 50px; height: 2px; background: var(--pink-border);
+      margin: 0 auto 20px; border-radius: 2px;
+    }
+    .guest-greeting {
+      font-size: 14px; color: #8c6d75; margin-bottom: 4px;
+    }
+    .guest-name {
+      font-size: 26px; font-weight: bold; color: var(--rose-dark);
+      margin-bottom: 22px; letter-spacing: 2px;
+    }
+
+    /* 喜餅卡編號框（清晰大字方便工作人員查看） */
+    .code-box {
+      background: var(--pink-soft);
+      border: 1.5px dashed var(--rose-main);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin: 0 auto 24px;
+      max-width: 240px;
+    }
+    .code-label {
+      font-size: 12px; color: var(--rose-dark); letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .code-number {
+      font-size: 34px; font-weight: bold; color: var(--rose-main);
+      letter-spacing: 3px; font-family: "Georgia", serif;
+    }
+
+    /* 指定祝福文字內容 */
+    .message-box {
+      font-size: 15px; line-height: 1.9; color: var(--text-brown);
+      background: #ffffff;
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: 1px solid #f5dce3;
+    }
+    .sweet-tagline {
+      margin-top: 8px; font-weight: bold; color: var(--rose-main);
+      font-size: 16px; letter-spacing: 1px;
+    }
+
+    /* 已領取粉紅印章 */
+    .stamp {
+      position: absolute; top: 38%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-14deg);
+      border: 3px solid var(--stamp-red);
+      color: var(--stamp-red);
+      border-radius: 50%;
+      width: 105px; height: 105px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 0 3px rgba(209, 67, 91, 0.15);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .stamp .main-txt { font-size: 19px; letter-spacing: 2px; }
+    .stamp .sub-txt { font-size: 11px; margin-top: 3px; }
+    .status-msg { padding: 40px 10px; color: var(--rose-dark); font-size: 15px; }
+
+    /* ================= 2. 工作人員端：輸入編號核銷後台 ================= */
+    .staff-card {
+      width: 100%; max-width: 400px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 30px rgba(200, 109, 132, 0.15);
+      border: 1px solid var(--pink-border);
+    }
+    .staff-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #f3dce2; padding-bottom: 12px; margin-bottom: 16px;
+      font-size: 13px; color: var(--rose-dark); font-weight: bold;
+    }
+    .stats-row {
+      display: flex; gap: 10px; margin-bottom: 18px;
+    }
+    .stat-box {
+      flex: 1; background: var(--pink-bg); border-radius: 14px;
+      padding: 12px; text-align: center; border: 1px solid #f3dce2;
+    }
+    .stat-num { font-size: 22px; font-weight: bold; color: var(--rose-main); }
+    .stat-label { font-size: 12px; color: #8c6d75; margin-top: 2px; }
+
+    .staff-tabs {
+      display: flex; background: var(--pink-bg); border-radius: 12px;
+      padding: 4px; margin-bottom: 18px;
+    }
+    .staff-tab {
+      flex: 1; text-align: center; padding: 8px; font-size: 14px;
+      border-radius: 10px; cursor: pointer; color: #8c6d75; font-weight: bold;
+    }
+    .staff-tab.active {
+      background: #ffffff; color: var(--rose-dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    /* 編號輸入框 */
+    .input-group { margin-bottom: 14px; text-align: center; }
+    .code-input {
+      width: 100%; padding: 14px; font-size: 22px; text-align: center;
+      border: 2px solid var(--pink-border); border-radius: 14px;
+      color: var(--rose-dark); font-weight: bold; outline: none;
+      margin-bottom: 10px;
+    }
+    .code-input:focus { border-color: var(--rose-main); }
+    .btn-primary {
+      width: 100%; padding: 14px; background: var(--rose-main); color: #fff;
+      border: none; border-radius: 14px; font-size: 16px; font-weight: bold;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--rose-dark); }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-secondary {
+      width: 100%; padding: 11px; margin-top: 8px; background: var(--pink-soft);
+      color: var(--rose-dark); border: none; border-radius: 12px; font-size: 14px;
+      font-weight: bold; cursor: pointer;
+    }
+
+    .verify-box {
+      background: var(--pink-bg); border: 1.5px solid var(--pink-border);
+      border-radius: 18px; padding: 22px 16px; text-align: center; position: relative;
+    }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-bottom: 1px solid #f7e6eb;
+    }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .badge.done { background: #fde2e7; color: var(--stamp-red); }
+    .badge.pending { background: #f3f0f1; color: #888; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 賓客專屬喜餅卡 -->
+  <div id="guestView" class="gift-card hidden">
+    <div class="card-inner-border">
+      <div id="guestStatus" class="status-msg">正在開啟您的喜餅兌換卡...</div>
+
+      <div id="guestCardContent" class="hidden">
+        <div id="guestStamp" class="stamp hidden">
+          <span class="main-txt">已領取</span>
+          <span class="sub-txt" id="guestStampTime"></span>
+        </div>
+
+        <div class="card-en-title">WEDDING GIFT VOUCHER</div>
+        <h1 class="card-title">喜餅兌換卡</h1>
+        <div class="divider"></div>
+
+        <div class="guest-greeting">親愛的貴賓</div>
+        <div class="guest-name" id="gName"></div>
+
+        <div class="code-box">
+          <div class="code-label">喜餅卡編號</div>
+          <div class="code-number" id="gCode"></div>
+        </div>
+
+        <div class="message-box">
+          感謝您蒞臨參與<br>
+          請於婚宴當日憑此畫面領取喜餅呦
+          <div class="sweet-tagline">♡呷甜甜，心花開♡</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 工作人員核銷後台 -->
+  <div id="staffView" class="staff-card hidden">
+    <div class="staff-header">
+      <span>🎀 現場喜餅核銷後台</span>
+      <span style="cursor:pointer; color:var(--rose-main);" onclick="loadStaffData()">↻ 重新整理</span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="statRedeemed">0 / 0</div>
+        <div class="stat-label">已領取 / 總份數</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statRemaining">0</div>
+        <div class="stat-label">剩餘待領</div>
+      </div>
+    </div>
+
+    <div class="staff-tabs">
+      <div class="staff-tab active" id="tabInput" onclick="switchStaffTab('input')">輸入編號核銷</div>
+      <div class="staff-tab" id="tabList" onclick="switchStaffTab('list')">賓客領取名單</div>
+    </div>
+
+    <!-- 分頁 A：輸入編號查詢與核銷 -->
+    <div id="staffInputPanel">
+      <div id="searchArea" class="input-group">
+        <input type="text" id="codeInput" class="code-input" placeholder="請輸入喜餅卡編號" inputmode="numeric">
+        <button class="btn-primary" onclick="lookupGuest()">查詢喜餅卡</button>
+      </div>
+
+      <div id="verifyBox" class="verify-box hidden">
+        <div id="staffStamp" class="stamp hidden" style="top:42%;">
+          <span class="main-txt">已領取</span>
+          <span class="sub-txt">核銷完成</span>
+        </div>
+        <div style="font-size:13px; color:#8c6d75;">喜餅卡編號：<strong id="vCode"></strong></div>
+        <div style="font-size:26px; font-weight:bold; color:var(--rose-dark); margin:10px 0 18px;" id="vName"></div>
+
+        <button id="btnConfirm" class="btn-primary" onclick="confirmRedeem()">確認發放喜餅（核銷）</button>
+        <button class="btn-secondary" onclick="resetLookup()">輸入下一位編號</button>
+      </div>
+    </div>
+
+    <!-- 分頁 B：全部賓客名單 -->
+    <div id="staffListPanel" class="hidden"></div>
+  </div>
+
+<script>
+  // ⚠️ 請在下方引號內貼上您的 GAS 正式部署網址（結尾為 /exec）
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby28i-k_zjF7jZtY6R8rqnoFE2--jDiGlKVhTdJyTqEohBUArCa2zQj-HfaY1-_ameDjg/exec";
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const PAGE_MODE = urlParams.get("mode") || "guest";
+  const GUEST_ID = (urlParams.get("id") || "").trim();
+
+  let staffList = [];
+  let currentTargetId = null;
+
+  window.onload = function() {
+    if (PAGE_MODE === "staff") {
+      document.getElementById("staffView").classList.remove("hidden");
+      loadStaffData();
+    } else {
+      document.getElementById("guestView").classList.remove("hidden");
+      loadSingleGuest();
+      // 每 5 秒自動同步狀態，工作人員核銷後賓客手機自動蓋章
+      setInterval(loadSingleGuest, 5000);
+    }
+  };
+
+  // ================= 賓客端 =================
+  async function loadSingleGuest() {
+    const statusEl = document.getElementById("guestStatus");
+    if (!GUEST_ID) {
+      statusEl.innerHTML = "請透過您的專屬邀請連結開啟喜餅卡喔！";
+      return;
+    }
+    try {
+      const res = await fetch(`${GAS_API_URL}?action=getGuest&id=${encodeURIComponent(GUEST_ID)}`);
+      const data = await res.json();
+      if (data.error) {
+        statusEl.innerHTML = `⚠️ ${data.error}`;
+        statusEl.classList.remove("hidden");
+        document.getElementById("guestCardContent").classList.add("hidden");
+        return;
+      }
+      statusEl.classList.add("hidden");
+      document.getElementById("guestCardContent").classList.remove("hidden");
+      document.getElementById("gName").innerText = data.name;
+      document.getElementById("gCode").innerText = data.id;
+
+      if (data.redeemed) {
+        document.getElementById("guestStamp").classList.remove("hidden");
+        document.getElementById("guestStampTime").innerText = data.redeemedTime;
+      }
+    } catch (err) {
+      statusEl.innerHTML = "網路連線異常，請重新整理頁面。";
+    }
+  }
+
+  // ================= 工作人員端 =================
+  async function loadStaffData() {
+    try {
+      const res = await fetch(`${GAS_API_URL}?action=getAll`);
+      staffList = await res.json();
+      const total = staffList.length;
+      const redeemed = staffList.filter(v => v.redeemed).length;
+      document.getElementById("statRedeemed").innerText = `${redeemed} / ${total}`;
+      document.getElementById("statRemaining").innerText = total - redeemed;
+
+      document.getElementById("staffListPanel").innerHTML = staffList.map(v => `
+        <div class="list-item">
+          <div>
+            <span style="font-weight:bold; color:var(--rose-main); margin-right:8px;">#${v.id}</span>
+            <span style="font-weight:bold; font-size:16px;">${v.name}</span>
+          </div>
+          <span class="badge ${v.redeemed ? 'done' : 'pending'}">
+            ${v.redeemed ? `已領取 (${v.redeemedTime})` : '未領取'}
+          </span>
+        </div>
+      `).join('');
+    } catch (err) {
+      alert("讀取名單失敗，請檢查 GAS_API_URL 設定。");
+    }
+  }
+
+  function lookupGuest() {
+    const inputVal = document.getElementById("codeInput").value.trim();
+    if (!inputVal) {
+      alert("請先輸入賓客手機上的喜餅卡編號");
+      return;
+    }
+    const guest = staffList.find(v => v.id === inputVal);
+    if (!guest) {
+      alert(`查無編號「${inputVal}」，請確認是否輸入錯誤！`);
+      return;
+    }
+
+    currentTargetId = guest.id;
+    document.getElementById("searchArea").classList.add("hidden");
+    document.getElementById("verifyBox").classList.remove("hidden");
+    document.getElementById("vCode").innerText = guest.id;
+    document.getElementById("vName").innerText = guest.name;
+
+    const btn = document.getElementById("btnConfirm");
+    const stamp = document.getElementById("staffStamp");
+
+    if (guest.redeemed) {
+      stamp.classList.remove("hidden");
+      btn.disabled = true;
+      btn.innerText = `已於 ${guest.redeemedTime} 領取（不可重複）`;
+    } else {
+      stamp.classList.add("hidden");
+      btn.disabled = false;
+      btn.innerText = "確認發放喜餅（核銷）";
+    }
+  }
+
+  async function confirmRedeem() {
+    if (!currentTargetId) return;
+    const btn = document.getElementById("btnConfirm");
+    btn.disabled = true;
+    btn.innerText = "核銷寫入中...";
+
+    try {
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "redeem", id: currentTargetId })
+      });
+      const result = await res.json();
+      if (result.success) {
+        document.getElementById("staffStamp").classList.remove("hidden");
+        btn.innerText = `已於 ${result.time} 領取（完成核銷）`;
+        loadStaffData();
+      } else {
+        alert(result.msg);
+        loadStaffData();
+      }
+    } catch (err) {
+      alert("網路連線失敗，請再試一次");
+      btn.disabled = false;
+      btn.innerText = "確認發放喜餅（核銷）";
+    }
+  }
+
+  function resetLookup() {
+    currentTargetId = null;
+    document.getElementById("codeInput").value = "";
+    document.getElementById("verifyBox").classList.add("hidden");
+    document.getElementById("searchArea").classList.remove("hidden");
+    document.getElementById("codeInput").focus();
+  }
+
+  function switchStaffTab(tab) {
+    document.getElementById("tabInput").classList.toggle("active", tab === "input");
+    document.getElementById("tabList").classList.toggle("active", tab === "list");
+    document.getElementById("staffInputPanel").classList.toggle("hidden", tab !== "input");
+    document.getElementById("staffListPanel").classList.toggle("hidden", tab !== "list");
+  }
+</script>
+</body>
+</html>
