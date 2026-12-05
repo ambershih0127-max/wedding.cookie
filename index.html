@@ -62,7 +62,7 @@
       margin-bottom: 22px; letter-spacing: 2px;
     }
 
-    /* 喜餅卡編號框 */
+    /* 喜餅卡編號框（設為 relative 讓印章精準對齊右下角） */
     .code-box {
       background: var(--milk-latte);
       border: 1.5px dashed var(--caramel-main);
@@ -70,6 +70,7 @@
       padding: 16px 20px;
       margin: 0 auto 24px;
       max-width: 240px;
+      position: relative;
     }
     .code-label {
       font-size: 12px; color: var(--cocoa-dark); letter-spacing: 2px;
@@ -93,22 +94,28 @@
       font-size: 16px; letter-spacing: 1px;
     }
 
-    /* 已領取印章（僅顯示「已領取」） */
+    /* 已領取印章：定位在編號框右下角（紅圈位置） */
     .stamp {
-      position: absolute; top: 38%; left: 50%;
-      transform: translate(-50%, -50%) rotate(-14deg);
-      border: 3px solid var(--stamp-terracotta);
+      position: absolute;
+      bottom: -18px;
+      right: -18px;
+      transform: rotate(-14deg);
+      border: 2.5px solid var(--stamp-terracotta);
       color: var(--stamp-terracotta);
       border-radius: 50%;
-      width: 105px; height: 105px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       font-weight: bold;
-      background: rgba(255, 255, 255, 0.93);
-      box-shadow: 0 0 0 3px rgba(184, 74, 57, 0.14);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 2px 8px rgba(184, 74, 57, 0.16);
       z-index: 10;
       pointer-events: none;
     }
-    .stamp .main-txt { font-size: 21px; letter-spacing: 3px; }
+    .stamp .main-txt { font-size: 16px; letter-spacing: 2px; }
     .status-msg { padding: 40px 10px; color: var(--cocoa-dark); font-size: 15px; }
 
     /* ================= 2. 工作人員端：奶茶色核銷後台 ================= */
@@ -173,6 +180,16 @@
       background: var(--milk-cream); border: 1.5px solid var(--milk-border);
       border-radius: 18px; padding: 22px 16px; text-align: center; position: relative;
     }
+    .staff-stamp {
+      position: absolute; top: 14px; right: 14px;
+      transform: rotate(-14deg);
+      border: 2.5px solid var(--stamp-terracotta);
+      color: var(--stamp-terracotta);
+      border-radius: 50%; width: 72px; height: 72px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 15px; letter-spacing: 2px;
+      background: rgba(255, 255, 255, 0.94);
+    }
     .list-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; border-bottom: 1px solid #f2e8dd;
@@ -190,11 +207,7 @@
       <div id="guestStatus" class="status-msg">正在開啟您的喜餅兌換卡...</div>
 
       <div id="guestCardContent" class="hidden">
-        <div id="guestStamp" class="stamp hidden">
-          <span class="main-txt">已領取</span>
-        </div>
-
-        <div class="card-en-title">WEDDING GIFT VOUCHER</div>
+        <div class="card-en-title">WEDDING COOKIE VOUCHER</div>
         <h1 class="card-title">喜餅兌換卡</h1>
         <div class="divider"></div>
 
@@ -202,6 +215,9 @@
         <div class="guest-name" id="gName"></div>
 
         <div class="code-box">
+          <div id="guestStamp" class="stamp hidden">
+            <span class="main-txt">已領取</span>
+          </div>
           <div class="code-label">喜餅卡編號</div>
           <div class="code-number" id="gCode"></div>
         </div>
@@ -246,9 +262,7 @@
       </div>
 
       <div id="verifyBox" class="verify-box hidden">
-        <div id="staffStamp" class="stamp hidden" style="top:42%;">
-          <span class="main-txt">已領取</span>
-        </div>
+        <div id="staffStamp" class="staff-stamp hidden">已領取</div>
         <div style="font-size:13px; color:#8c7059;">喜餅卡編號：<strong id="vCode"></strong></div>
         <div style="font-size:26px; font-weight:bold; color:var(--cocoa-dark); margin:10px 0 18px;" id="vName"></div>
 
@@ -272,13 +286,10 @@
   let staffList = [];
   let currentTargetId = null;
 
-  // 輔助函式：將任何時間格式安全轉換為台灣中原標準時間 (HH:mm)
   function formatTaiwanDisplayTime(rawTime) {
     if (!rawTime) return "";
     const str = String(rawTime).trim();
-    // 若已是 HH:mm 格式直接回傳
     if (/^\d{1,2}:\d{2}$/.test(str)) return str;
-    // 若被試算表轉成 ISO 日期字串，強制以台灣時區解析
     const d = new Date(str);
     if (!isNaN(d.getTime())) {
       return d.toLocaleTimeString("zh-TW", {
